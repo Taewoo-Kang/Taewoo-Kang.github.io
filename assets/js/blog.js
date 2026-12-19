@@ -82,6 +82,10 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       el.textContent = t(el.dataset.i18n);
     });
+    const brandEl = document.querySelector(".brand-name");
+    if (brandEl) {
+      brandEl.textContent = window.innerWidth <= 430 ? (I18N[lang].brandShort || t("brand")) : t("brand");
+    }
     $("paletteInput").placeholder = t("search");
     $("themeBtn").textContent = theme === "dark" ? "🌙" : "☀️";
     $("langBtn").textContent = lang === "ko" ? "KO / EN" : "EN / KO";
@@ -135,7 +139,7 @@
     ] : [
       ["naver", "NAVER LABS", "Robotics Software Engineer", "2025.10 – Present", "Robot OS and software"],
       ["lg", "LG Electronics", "Software Engineer", "2024.09 – 2025.10", "Multi-platform collaboration whiteboard software"],
-      ["tmax", "TmaxCloud", "System Software Engineer", "2020.02 – 2024.09", "Desktop and cross-platform office, remote desktop viewer, real-time video meeting server"],
+      ["tmax", "TmaxCloud", "System Software Engineer", "2020.02 – 2024.09", "Desktop and cross-platform office, remote desktop viewer, real-time video meeting server engine"],
       ["snu", "Seoul National University", "M.S., Electrical and Computer Engineering", "2020", `<a href="https://lds-lab.github.io/People/" target="_blank" rel="noreferrer">Learning and Decision Systems Lab</a> (Advisor: Insoon Yang)`],
       ["hyu", "Hanyang University", "B.S., Electrical Engineering", "2018", ""]
     ];
@@ -213,6 +217,43 @@
       card.addEventListener("click", (e) => {
         if (e.target.closest(".sym")) return;
         openReader(card.dataset.id);
+      });
+    });
+    bindFormulaTips(root);
+  }
+
+  function placeTip(sym) {
+    const tip = sym.querySelector(".tip");
+    if (!tip) return;
+    tip.classList.remove("above");
+    const inReader = !!sym.closest(".reader");
+    const host = sym.closest(".reader") || sym.closest(".card") || document.documentElement;
+    const hostRect = host.getBoundingClientRect();
+    const symRect = sym.getBoundingClientRect();
+    const tipH = Math.max(tip.scrollHeight, 36);
+    const spaceBelow = hostRect.bottom - symRect.bottom;
+    const spaceAbove = symRect.top - hostRect.top;
+    if (inReader) {
+      if (spaceBelow < tipH + 12 && spaceAbove >= tipH + 12) tip.classList.add("above");
+      return;
+    }
+    if (spaceAbove >= tipH + 8) tip.classList.add("above");
+    else if (spaceBelow < tipH + 12 && spaceAbove > spaceBelow) tip.classList.add("above");
+  }
+
+  function bindFormulaTips(root = document) {
+    root.querySelectorAll(".formula .sym").forEach((sym) => {
+      const refresh = () => placeTip(sym);
+      sym.addEventListener("pointerenter", refresh);
+      sym.addEventListener("focus", refresh);
+      sym.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        document.querySelectorAll(".formula .sym.open").forEach((el) => {
+          if (el !== sym) el.classList.remove("open");
+        });
+        sym.classList.toggle("open");
+        refresh();
       });
     });
   }
@@ -306,7 +347,7 @@
       this.canvas.addEventListener("pointerdown", (e) => {
         const p = pos(e); const n = this.hit(p.x, p.y);
         if (!n) return;
-        drag = { graph: this, id: n.id, dx: n.x - p.x, dy: n.y - p.y };
+        drag = { graph: this, id: n.id, dx: n.x - p.x, dy: n.y - p.y, startX: p.x, startY: p.y };
         this.canvas.setPointerCapture(e.pointerId);
       });
       this.canvas.addEventListener("pointermove", (e) => {
@@ -324,11 +365,12 @@
       this.canvas.addEventListener("pointerup", (e) => {
         if (drag && drag.graph === this) {
           const p = pos(e); const n = this.nodes.find((x) => x.id === drag.id);
-          const moved = Math.hypot(n.x - (p.x + drag.dx), n.y - (p.y + drag.dy));
+          const moved = Math.hypot(p.x - drag.startX, p.y - drag.startY);
           if (moved < 3) this.activate(n.id);
         }
         drag = null;
       });
+      this.canvas.addEventListener("pointercancel", () => { drag = null; });
       this.canvas.addEventListener("pointerleave", () => { if (!this.labels.matches(":hover")) hoverId = null; });
     }
     hit(x, y) {
@@ -530,6 +572,7 @@
     const formula = $("readerFormula");
     formula.hidden = false;
     formula.innerHTML = formulaHTML();
+    bindFormulaTips(formula);
     $("linkedNotes").innerHTML = post.links.map((lid) => `<button type="button" data-id="${lid}">${labelOf(lid)}</button>`).join("");
     $("linkedNotes").querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
       if (postById(btn.dataset.id)) openReader(btn.dataset.id);
@@ -610,7 +653,11 @@
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
       if (e.key === "Escape") { closePalette(); closeReader(); closeFullGraph(); }
     });
-    window.addEventListener("resize", () => graphs.forEach((g) => g.resize()));
+    window.addEventListener("resize", () => {
+      graphs.forEach((g) => g.resize());
+      const brandEl = document.querySelector(".brand-name");
+      if (brandEl) brandEl.textContent = window.innerWidth <= 430 ? (I18N[lang].brandShort || t("brand")) : t("brand");
+    });
     window.addEventListener("hashchange", handleHash);
   }
 
@@ -621,6 +668,13 @@
       const navBottom = document.querySelector(".nav").getBoundingClientRect().bottom;
       const top = $("notes").getBoundingClientRect().top + window.scrollY - navBottom - 18;
       window.scrollTo(0, Math.max(0, top));
+    },
+    heroNodePoint(id) {
+      const graph = graphs.find((g) => g.mode === "hero");
+      const node = graph?.nodes.find((n) => n.id === id);
+      if (!graph || !node) return null;
+      const rect = graph.canvas.getBoundingClientRect();
+      return { x: rect.left + node.x, y: rect.top + node.y };
     }
   };
 

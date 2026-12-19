@@ -2,6 +2,7 @@ window.BLOG_DATA = {
   I18N: {
     ko: {
       brand: "공학과 개발 사이",
+      brandShort: "공학과 개발 사이",
       navPhysical: "Physical AI",
       navAgents: "Autonomous Agents",
       navGraph: "Graph",
@@ -25,6 +26,7 @@ window.BLOG_DATA = {
     },
     en: {
       brand: "Between Engineering & Development",
+      brandShort: "Engineering & Dev",
       navPhysical: "Physical AI",
       navAgents: "Autonomous Agents",
       navGraph: "Graph",
