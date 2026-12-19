@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>페이지를 찾을 수 없습니다 · Taewoo Kang</title>
+  <script>
+    (function () {
+      var path = location.pathname.replace(/\/+$/, "") || "/";
+      var lang = "ko";
+      try {
+        var saved = localStorage.getItem("blog-lang");
+        if (saved === "en" || saved === "ko") lang = saved;
+      } catch (e) {}
+      if (path === "/en" || path.indexOf("/en/") === 0) lang = "en";
+      if (path === "/ko" || path.indexOf("/ko/") === 0) lang = "ko";
+      var hash = location.hash || "";
+      if (path === "/about" || path === "/about/") hash = "#about";
+      location.replace("/" + lang + "/" + hash);
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="/ko/">공학과 개발 사이</a></p>
+</body>
+</html>

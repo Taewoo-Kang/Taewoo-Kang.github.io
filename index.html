@@ -1,4 +1,23 @@
----
-layout: home
-author_profile: true
----
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>공학과 개발 사이 · Taewoo Kang</title>
+  <link rel="canonical" href="https://taewoo-kang.github.io/ko/" />
+  <meta http-equiv="refresh" content="0; url=/ko/" />
+  <script>
+    (function () {
+      var lang = "ko";
+      try {
+        var saved = localStorage.getItem("blog-lang");
+        if (saved === "en" || saved === "ko") lang = saved;
+      } catch (e) {}
+      location.replace("/" + lang + "/" + (location.hash || ""));
+    })();
+  </script>
+</head>
+<body>
+  <p><a href="/ko/">한국어</a> · <a href="/en/">English</a></p>
+</body>
+</html>
