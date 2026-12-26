@@ -15,7 +15,18 @@
       if (path === "/en" || path.indexOf("/en/") === 0) lang = "en";
       if (path === "/ko" || path.indexOf("/ko/") === 0) lang = "ko";
       var hash = location.hash || "";
-      if (path === "/about" || path === "/about/") hash = "#about";
+      if (path === "/about" || path === "/about/" || path.endsWith("/about")) {
+        location.replace("/" + lang + "/about/" + hash);
+        return;
+      }
+      if (path === "/physical-ai" || path.endsWith("/physical-ai")) {
+        location.replace("/" + lang + "/physical-ai/" + hash);
+        return;
+      }
+      if (path === "/agentic-systems" || path.endsWith("/agentic-systems")) {
+        location.replace("/" + lang + "/agentic-systems/" + hash);
+        return;
+      }
       location.replace("/" + lang + "/" + hash);
     })();
   </script>

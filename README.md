@@ -21,17 +21,25 @@
 ├── 404.html                # GitHub Pages 404에서 /ko 또는 /en 으로 복귀
 ├── .nojekyll               # GitHub Pages가 Jekyll 빌드를 건너뛰게 함
 ├── ko/index.html           # 한국어 홈
+├── ko/physical-ai/         # 한국어 Physical AI
+├── ko/agentic-systems/     # 한국어 Agentic Systems
+├── ko/about/               # 한국어 About
 ├── en/index.html           # 영어 홈
+├── en/physical-ai/         # 영어 Physical AI
+├── en/agentic-systems/     # 영어 Agentic Systems
+├── en/about/               # 영어 About
 ├── assets/css/blog.css     # v3.1 디자인 토큰과 레이아웃
 ├── assets/js/data.js       # 글, 그래프, 번역 문자열
 └── assets/js/blog.js       # 테마, 언어, 그래프, 리더, 커맨드 팔레트
 ```
 
-주요 화면은 한 페이지 안에서 이어집니다.
+주요 화면은 독립 페이지로 나뉩니다.
 
-- 히어로: 소개 문구와 2레이어 물리 지식 그래프
-- 기록: Physical AI / Agentic Systems 필터와 벤토 카드
-- About: 소개, 경력, 학력, 논문, 연락 링크, 면책 고지
+- 홈 `/ko/`, `/en/`: 히어로, 개념 지식 그래프, 기록 빈 상태
+- Physical AI: `/ko/physical-ai/`, `/en/physical-ai/`
+- Agentic Systems: `/ko/agentic-systems/`, `/en/agentic-systems/`
+- About: `/ko/about/`, `/en/about/` — 소개, 경력, 학력, 논문, 연락 링크, 면책 고지
+- Graph: 상단 내비게이션에서 전체 화면 지식 그래프를 엽니다
 - 글 상세: 슬라이드오버 리더, 수식 툴팁, 로컬 그래프
 
 ## 로컬 실행
@@ -52,7 +60,7 @@ python3 -m http.server 4173
 
 ## 글 작성
 
-글 데이터는 `assets/js/data.js`의 `POSTS` 배열에 있습니다. 새 글을 추가할 때는 기존 항목을 복사한 뒤 아래 필드를 맞춥니다.
+글 데이터는 `assets/js/data.js`의 `POSTS` 배열에 있습니다. 현재는 공개된 글이 없어 빈 배열이며, 홈과 카테고리 화면에는 `첫 기록을 준비 중입니다.`가 표시됩니다. 새 글을 추가할 때는 아래 필드를 맞춥니다.
 
 1. `id`: 그래프와 리더에서 쓰는 고유 값
 2. `area`: 벤토 위치. 현재 레이아웃은 `a`, `b`, `feat`, `d`, `e`를 사용합니다
@@ -76,7 +84,7 @@ GitHub Pages 설정은 이전과 같습니다.
 - 소스: `master` 브랜치, 루트(`/`)
 - 공개 주소: [https://taewoo-kang.github.io](https://taewoo-kang.github.io)
 
-`.nojekyll`이 있으므로 Pages는 Jekyll을 실행하지 않고 정적 파일을 그대로 서비스합니다. `master`에 반영되면 `/`, `/ko/`, `/en/`이 배포됩니다. 작업 중인 변경은 드래프트 PR에서 검토한 뒤 병합합니다.
+`.nojekyll`이 있으므로 Pages는 Jekyll을 실행하지 않고 정적 파일을 그대로 서비스합니다. `master`에 반영되면 `/`, `/ko/`, `/en/`과 하위 페이지가 배포됩니다.
 
 ## 라이선스
 

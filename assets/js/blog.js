@@ -19,6 +19,31 @@
     return null;
   }
 
+  function pathFilter() {
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    if (path.endsWith("/physical-ai")) return "physical";
+    if (path.endsWith("/agentic-systems")) return "agents";
+    return "all";
+  }
+
+  function filterPath(nextLang, nextFilter) {
+    if (nextFilter === "physical") return `/${nextLang}/physical-ai/`;
+    if (nextFilter === "agents") return `/${nextLang}/agentic-systems/`;
+    return `/${nextLang}/`;
+  }
+
+  function pageSlug() {
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    if (path.endsWith("/physical-ai")) return "physical-ai";
+    if (path.endsWith("/agentic-systems")) return "agentic-systems";
+    if (path.endsWith("/about")) return "about";
+    return "";
+  }
+
+  function pageHref(nextLang, slug = pageSlug(), hash = "") {
+    return slug ? `/${nextLang}/${slug}/${hash}` : `/${nextLang}/${hash}`;
+  }
+
   function storedTheme() {
     try {
       const value = localStorage.getItem(THEME_KEY);
@@ -39,7 +64,7 @@
 
   let lang = pathLang() || document.documentElement.dataset.lang || storedLang();
   let theme = storedTheme();
-  let filter = "all";
+  let filter = pathFilter();
   let activePost = null;
   let hoverId = null;
   let drag = null;
@@ -67,8 +92,8 @@
     try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore quota */ }
   }
 
-  function langHref(next, hash = location.hash) {
-    return `/${next}/${hash || ""}`;
+  function langHref(next, hash = "") {
+    return pageHref(next, pageSlug(), hash);
   }
 
   function applyDocumentLang() {
@@ -86,19 +111,32 @@
     if (brandEl) {
       brandEl.textContent = window.innerWidth <= 430 ? (I18N[lang].brandShort || t("brand")) : t("brand");
     }
-    $("paletteInput").placeholder = t("search");
+    if ($("paletteInput")) $("paletteInput").placeholder = t("search");
     $("themeBtn").textContent = theme === "dark" ? "🌙" : "☀️";
     $("langBtn").textContent = lang === "ko" ? "KO / EN" : "EN / KO";
-    $("brandLink").setAttribute("href", langHref(lang, "#top"));
-    document.title = `${t("title")} · Taewoo Kang`;
+    $("brandLink").setAttribute("href", `/${lang}/`);
+    const slug = pageSlug();
+    const pageTitle = slug === "physical-ai" ? "Physical AI" : slug === "agentic-systems" ? "Agentic Systems" : slug === "about" ? "About" : t("title");
+    document.title = `${pageTitle} · Taewoo Kang`;
+    markNav();
     const desc = t("description");
     document.querySelector('meta[name="description"]')?.setAttribute("content", desc);
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", desc);
     document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", desc);
-    renderBento();
-    renderAbout();
+    if ($("bento")) renderBento();
+    if ($("about")) renderAbout();
     if (activePost) openReader(activePost, false);
     graphs.forEach((g) => g.rebuildLabels());
+  }
+
+  function markNav() {
+    const slug = pageSlug();
+    document.querySelectorAll(".nav-links a[data-page]").forEach((link) => {
+      const active = link.dataset.page === slug;
+      link.classList.toggle("active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
   }
 
   function setTheme(next) {
@@ -113,7 +151,7 @@
     lang = value;
     persistLang(lang);
     if (navigate && pathLang() !== lang) {
-      location.assign(langHref(lang));
+      location.assign(pageHref(lang));
       return;
     }
     applyI18n();
@@ -199,6 +237,11 @@
 
   function renderBento() {
     const root = $("bento");
+    const visible = POSTS.filter((post) => filter === "all" || post.cat === filter);
+    if (!visible.length) {
+      root.innerHTML = `<div class="empty-notes">${t("emptyNotes")}</div>`;
+      return;
+    }
     root.innerHTML = POSTS.map((post) => {
       const hidden = filter !== "all" && post.cat !== filter ? " hidden" : "";
       const cat = post.cat === "physical" ? "Physical AI" : "Agentic Systems";
@@ -279,32 +322,29 @@
     }
     nodeSet() {
       if (this.mode === "local" && activePost) {
-        const ids = [activePost, ...POSTS.find((p) => p.id === activePost).links];
-        return ids.map((id) => this.makeNode(id));
+        const post = postById(activePost);
+        const ids = post ? [activePost, ...(post.links || [])] : ["physical", "agents", "verify"];
+        return ids.filter((id) => postById(id) || CONCEPTS[id]).map((id) => this.makeNode(id));
       }
       const ids = [...POSTS.map((p) => p.id), "physical", "agents", "verify", "rl", "sim", "sys", "ros", "tool", "always"];
-      return ids.map((id) => this.makeNode(id));
+      return ids.filter((id) => postById(id) || CONCEPTS[id]).map((id) => this.makeNode(id));
     }
     makeNode(id) {
       const post = postById(id);
       const concept = CONCEPTS[id];
-      const kind = post ? "post" : concept.kind;
+      const kind = post ? "post" : (concept ? concept.kind : "bg");
       return { id, kind, x: 0, y: 0, vx: 0, vy: 0, r: kind === "bg" ? 4.5 : kind === "concept" ? 8 : 7 };
     }
     seed() {
       const w = this.w, h = this.h, pad = this.mode === "full" ? 110 : 64;
       const spots = this.mode === "full" ? {
-        physical: [0.28, 0.42], agents: [0.70, 0.40], verify: [0.50, 0.62],
-        "corl-late": [0.12, 0.24], "corl-workshop": [0.34, 0.16], "trust-6w": [0.52, 0.28],
-        "local-cloud": [0.88, 0.18], "always-on": [0.78, 0.70],
-        rl: [0.10, 0.50], sim: [0.18, 0.78], sys: [0.42, 0.84], ros: [0.08, 0.68],
-        tool: [0.64, 0.82], always: [0.90, 0.76]
+        physical: [0.30, 0.38], agents: [0.70, 0.38], verify: [0.50, 0.58],
+        rl: [0.14, 0.22], sim: [0.18, 0.72], sys: [0.50, 0.82], ros: [0.12, 0.50],
+        tool: [0.82, 0.68], always: [0.86, 0.24]
       } : {
-        physical: [0.36, 0.42], agents: [0.68, 0.48], verify: [0.50, 0.70],
-        "corl-late": [0.16, 0.30], "corl-workshop": [0.38, 0.16], "trust-6w": [0.58, 0.28],
-        "local-cloud": [0.84, 0.26], "always-on": [0.82, 0.64],
-        rl: [0.14, 0.54], sim: [0.22, 0.80], sys: [0.46, 0.86], ros: [0.12, 0.72],
-        tool: [0.68, 0.84], always: [0.88, 0.80]
+        physical: [0.32, 0.36], agents: [0.70, 0.40], verify: [0.50, 0.62],
+        rl: [0.16, 0.20], sim: [0.20, 0.78], sys: [0.48, 0.84], ros: [0.12, 0.54],
+        tool: [0.78, 0.74], always: [0.86, 0.22]
       };
       if (this.mode === "local") {
         const n = this.nodes.length;
@@ -392,8 +432,8 @@
       }
       if (post) openReader(post.id);
       else if (id === "physical" || id === "agents") {
-        filter = id; document.querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
-        renderBento(); $("notes").scrollIntoView({ behavior: "smooth" });
+        applyFilter(id, { updateUrl: true });
+        $("notes").scrollIntoView({ behavior: "smooth" });
       }
     }
     step() {
@@ -551,16 +591,16 @@
   }
 
   function mountGraphs() {
-    graphs.splice(0, graphs.length,
-      new GraphView($("heroGraph"), $("heroCanvas"), $("heroLabels")),
-      new GraphView($("fullGraph"), $("fullCanvas"), $("fullLabels")),
-      new GraphView($("localGraph"), $("localCanvas"), $("localLabels"))
-    );
+    const next = [];
+    if ($("heroGraph") && $("heroCanvas") && $("heroLabels")) next.push(new GraphView($("heroGraph"), $("heroCanvas"), $("heroLabels")));
+    if ($("fullGraph") && $("fullCanvas") && $("fullLabels")) next.push(new GraphView($("fullGraph"), $("fullCanvas"), $("fullLabels")));
+    if ($("localGraph") && $("localCanvas") && $("localLabels")) next.push(new GraphView($("localGraph"), $("localCanvas"), $("localLabels")));
+    graphs.splice(0, graphs.length, ...next);
   }
 
   function tick() {
     graphs.forEach((g) => {
-      const visible = g.stage.offsetParent !== null || g.mode === "hero" || (g.mode === "full" && $("graphFull").classList.contains("show")) || (g.mode === "local" && $("reader").classList.contains("show"));
+      const visible = g.stage.offsetParent !== null || g.mode === "hero" || (g.mode === "full" && $("graphFull")?.classList.contains("show")) || (g.mode === "local" && $("reader")?.classList.contains("show"));
       if (!visible) return;
       g.step(); g.draw();
     });
@@ -597,13 +637,18 @@
   }
 
   function openFullGraph() {
+    if (!$("graphFull")) return;
     $("graphFull").classList.add("show");
     graphs.find((g) => g.mode === "full")?.resize();
   }
-  function closeFullGraph() { $("graphFull").classList.remove("show"); }
+  function closeFullGraph() { $("graphFull")?.classList.remove("show"); }
 
   const COMMANDS = () => ([
     ...POSTS.map((p) => ({ id: p.id, label: p[lang].title, hint: p.cat === "physical" ? "Physical AI" : "Agentic Systems", run: () => openReader(p.id) })),
+    { id: "home", label: lang === "ko" ? "홈" : "Home", hint: "Home", run: () => location.assign(`/${lang}/`) },
+    { id: "physical", label: "Physical AI", hint: "Page", run: () => location.assign(`/${lang}/physical-ai/`) },
+    { id: "agents", label: "Agentic Systems", hint: "Page", run: () => location.assign(`/${lang}/agentic-systems/`) },
+    { id: "about", label: "About", hint: "Page", run: () => location.assign(`/${lang}/about/`) },
     { id: "graph", label: lang === "ko" ? "지식 그래프 열기" : "Open knowledge graph", hint: "Graph", run: openFullGraph },
     { id: "lang", label: lang === "ko" ? "Switch to English" : "한국어로 전환", hint: "KO / EN", run: () => setLang(lang === "ko" ? "en" : "ko") },
     { id: "theme", label: theme === "dark" ? (lang === "ko" ? "라이트 모드" : "Light mode") : (lang === "ko" ? "다크 모드" : "Dark mode"), hint: "Theme", run: () => setTheme(theme === "dark" ? "light" : "dark") }
@@ -611,7 +656,9 @@
 
   function renderPalette(q = "") {
     const items = COMMANDS().filter((c) => c.label.toLowerCase().includes(q.toLowerCase()));
-    $("paletteList").innerHTML = items.map((c, i) => `<button class="palette-item${i === 0 ? " active" : ""}" data-id="${c.id}" type="button"><span>${c.label}</span><span style="color:var(--ink-mute)">${c.hint}</span></button>`).join("");
+    $("paletteList").innerHTML = items.length
+      ? items.map((c, i) => `<button class="palette-item${i === 0 ? " active" : ""}" data-id="${c.id}" type="button"><span>${c.label}</span><span style="color:var(--ink-mute)">${c.hint}</span></button>`).join("")
+      : `<div class="palette-empty">${t("emptySearch")}</div>`;
     $("paletteList").querySelectorAll(".palette-item").forEach((btn) => btn.addEventListener("click", () => {
       const cmd = COMMANDS().find((c) => c.id === btn.dataset.id);
       closePalette(); cmd?.run();
@@ -620,10 +667,14 @@
   function openPalette() { $("paletteModal").classList.add("show"); $("scrim").classList.add("show"); $("paletteInput").value = ""; renderPalette(); $("paletteInput").focus(); }
   function closePalette() { $("paletteModal").classList.remove("show"); if (!$("reader").classList.contains("show")) $("scrim").classList.remove("show"); }
 
-  function applyFilter(next) {
-    filter = next;
+  function applyFilter(next, { updateUrl = false } = {}) {
+    filter = next === "physical" || next === "agents" ? next : "all";
     document.querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
     renderBento();
+    if (updateUrl) {
+      const nextPath = filterPath(lang, filter);
+      if (location.pathname !== nextPath) history.pushState({}, "", `${nextPath}${location.hash || ""}`);
+    }
   }
 
   function handleHash() {
@@ -632,6 +683,7 @@
       openReader(hash.slice(6), false);
       return;
     }
+    if (hash === "#graph") openFullGraph();
     if (hash === "#about" || hash === "#notes") {
       document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
     }
@@ -641,18 +693,18 @@
     $("themeBtn").addEventListener("click", () => setTheme(theme === "dark" ? "light" : "dark"));
     $("langBtn").addEventListener("click", () => setLang(lang === "ko" ? "en" : "ko"));
     $("cmdBtn").addEventListener("click", openPalette);
-    $("browseBtn").addEventListener("click", () => $("notes").scrollIntoView({ behavior: "smooth" }));
-    $("openGraphBtn").addEventListener("click", openFullGraph);
-    $("expandGraphBtn").addEventListener("click", openFullGraph);
-    $("navGraph").addEventListener("click", (e) => { e.preventDefault(); openFullGraph(); });
+    $("browseBtn")?.addEventListener("click", () => $("notes")?.scrollIntoView({ behavior: "smooth" }));
+    $("openGraphBtn")?.addEventListener("click", openFullGraph);
+    $("expandGraphBtn")?.addEventListener("click", openFullGraph);
+    $("navGraph")?.addEventListener("click", (e) => { e.preventDefault(); openFullGraph(); });
     $("closeReader").addEventListener("click", closeReader);
     $("closeFullGraph").addEventListener("click", closeFullGraph);
     $("scrim").addEventListener("click", () => { closeReader(); closePalette(); });
     $("paletteModal").addEventListener("click", (e) => { if (e.target.id === "paletteModal") closePalette(); });
     $("paletteInput").addEventListener("input", (e) => renderPalette(e.target.value));
-    document.querySelectorAll(".filter").forEach((btn) => btn.addEventListener("click", () => applyFilter(btn.dataset.filter)));
-    document.querySelectorAll("[data-filter-jump]").forEach((a) => a.addEventListener("click", () => applyFilter(a.dataset.filterJump)));
-    document.querySelector("[data-filter-jump='physical']")?.addEventListener("click", () => applyFilter("physical"));
+    document.querySelectorAll(".filter").forEach((btn) => btn.addEventListener("click", () => {
+      location.assign(filterPath(lang, btn.dataset.filter));
+    }));
     window.addEventListener("keydown", (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
       if (e.key === "Escape") { closePalette(); closeReader(); closeFullGraph(); }
@@ -686,6 +738,7 @@
   applyDocumentLang();
   bind();
   applyI18n();
+  if ($("bento")) applyFilter(filter);
   mountGraphs();
   tick();
   handleHash();
