@@ -44,6 +44,16 @@
     return slug ? `/${nextLang}/${slug}/${hash}` : `/${nextLang}/${hash}`;
   }
 
+  function locationTrail() {
+    return `${location.search || ""}${location.hash || ""}`;
+  }
+
+  function conceptSlug(id) {
+    if (id === "physical") return "physical-ai";
+    if (id === "agents") return "agentic-systems";
+    return "";
+  }
+
   function storedTheme() {
     try {
       const value = localStorage.getItem(THEME_KEY);
@@ -151,7 +161,7 @@
     lang = value;
     persistLang(lang);
     if (navigate && pathLang() !== lang) {
-      location.assign(pageHref(lang));
+      location.assign(`${pageHref(lang)}${locationTrail()}`);
       return;
     }
     applyI18n();
@@ -237,6 +247,7 @@
 
   function renderBento() {
     const root = $("bento");
+    if (!root) return;
     const visible = POSTS.filter((post) => filter === "all" || post.cat === filter);
     if (!visible.length) {
       root.innerHTML = `<div class="empty-notes">${t("emptyNotes")}</div>`;
@@ -431,10 +442,7 @@
         return;
       }
       if (post) openReader(post.id);
-      else if (id === "physical" || id === "agents") {
-        applyFilter(id, { updateUrl: true });
-        $("notes").scrollIntoView({ behavior: "smooth" });
-      }
+      else if (id === "physical" || id === "agents") openConcept(id);
     }
     step() {
       const pad = this.mode === "full" ? 96 : this.mode === "local" ? 52 : 58;
@@ -667,14 +675,21 @@
   function openPalette() { $("paletteModal").classList.add("show"); $("scrim").classList.add("show"); $("paletteInput").value = ""; renderPalette(); $("paletteInput").focus(); }
   function closePalette() { $("paletteModal").classList.remove("show"); if (!$("reader").classList.contains("show")) $("scrim").classList.remove("show"); }
 
-  function applyFilter(next, { updateUrl = false } = {}) {
+  function applyFilter(next) {
     filter = next === "physical" || next === "agents" ? next : "all";
     document.querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b.dataset.filter === filter));
     renderBento();
-    if (updateUrl) {
-      const nextPath = filterPath(lang, filter);
-      if (location.pathname !== nextPath) history.pushState({}, "", `${nextPath}${location.hash || ""}`);
+  }
+
+  function openConcept(id) {
+    const slug = conceptSlug(id);
+    if (!slug) return;
+    if (pageSlug() === slug) {
+      closeFullGraph();
+      $("notes")?.scrollIntoView({ behavior: "smooth" });
+      return;
     }
+    location.assign(`/${lang}/${slug}/`);
   }
 
   function handleHash() {
