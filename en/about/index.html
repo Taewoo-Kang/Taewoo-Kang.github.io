@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>About · Taewoo Kang</title>
+  <meta name="description" content="I build technology that returns the attention and energy spent on unwanted work to more valuable work." />
+  <meta property="og:title" content="About · Taewoo Kang" />
+  <meta property="og:description" content="I build technology that returns the attention and energy spent on unwanted work to more valuable work." />
+  <meta property="og:url" content="https://taewoo-kang.github.io/en/about/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="About · Taewoo Kang" />
+  <meta name="twitter:description" content="I build technology that returns the attention and energy spent on unwanted work to more valuable work." />
+  <link rel="canonical" href="https://taewoo-kang.github.io/en/about/" />
+  <link rel="alternate" hreflang="ko" href="https://taewoo-kang.github.io/ko/about/" />
+  <link rel="alternate" hreflang="en" href="https://taewoo-kang.github.io/en/about/" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="/assets/css/blog.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("blog-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="/en/" id="brandLink">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name" data-i18n="brand">Between Engineering &amp; Development</span>
+      </a>
+      <div class="nav-links">
+        <a href="/en/physical-ai/" data-page="physical-ai" data-i18n="navPhysical">Physical AI</a>
+        <a href="/en/agentic-systems/" data-page="agentic-systems" data-i18n="navAgents">Agentic Systems</a>
+        <a href="/en/#graph" id="navGraph" data-i18n="navGraph">Graph</a>
+        <a href="/en/about/" data-page="about" data-i18n="navAbout">About</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="cmdBtn" type="button" aria-label="Command palette">⌘K <span class="kbd">K</span></button>
+        <button class="lang-btn" id="langBtn" type="button">EN / KO</button>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
+    </nav>
+    
+    <section class="section page-main" id="about"></section>
+
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="reader" id="reader" aria-hidden="true">
+    <div class="reader-top">
+      <div class="meta-row" id="readerMeta"></div>
+      <button class="icon-btn" id="closeReader" type="button" aria-label="Close">✕</button>
+    </div>
+    <h2 id="readerTitle"></h2>
+    <div class="formula" id="readerFormula" hidden></div>
+    <div class="local-graph" id="localGraph" data-graph="local">
+      <canvas class="graph-canvas" id="localCanvas"></canvas>
+      <div class="graph-labels" id="localLabels"></div>
+    </div>
+    <div class="body" id="readerBody"></div>
+    <h3 style="margin:22px 0 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute)">Linked Notes</h3>
+    <div class="linked" id="linkedNotes"></div>
+  </aside>
+
+  <div class="modal" id="paletteModal" role="dialog" aria-modal="true">
+    <div class="palette">
+      <input id="paletteInput" type="search" placeholder="Search notes, graph, theme…" />
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </div>
+
+  <div class="graph-full" id="graphFull">
+    <div class="graph-full-bar">
+      <strong data-i18n="graphTitle">Knowledge graph</strong>
+      <button class="btn" id="closeFullGraph" type="button" data-i18n="close">Close</button>
+    </div>
+    <div class="graph-stage" id="fullGraph" data-graph="full">
+      <canvas class="graph-canvas" id="fullCanvas"></canvas>
+      <div class="graph-labels" id="fullLabels"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/data.js"></script>
+  <script src="/assets/js/blog.js"></script>
+</body>
+</html>

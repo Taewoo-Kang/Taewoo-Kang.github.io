@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark" data-lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Agentic Systems · Taewoo Kang</title>
+  <meta name="description" content="사람이 원치 않는 일에 빼앗기는 주의와 에너지를, 더 가치 있는 일에 쓸 수 있게 만드는 기술을 만듭니다." />
+  <meta property="og:title" content="Agentic Systems · Taewoo Kang" />
+  <meta property="og:description" content="사람이 원치 않는 일에 빼앗기는 주의와 에너지를, 더 가치 있는 일에 쓸 수 있게 만드는 기술을 만듭니다." />
+  <meta property="og:url" content="https://taewoo-kang.github.io/ko/agentic-systems/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Agentic Systems · Taewoo Kang" />
+  <meta name="twitter:description" content="사람이 원치 않는 일에 빼앗기는 주의와 에너지를, 더 가치 있는 일에 쓸 수 있게 만드는 기술을 만듭니다." />
+  <link rel="canonical" href="https://taewoo-kang.github.io/ko/agentic-systems/" />
+  <link rel="alternate" hreflang="ko" href="https://taewoo-kang.github.io/ko/agentic-systems/" />
+  <link rel="alternate" hreflang="en" href="https://taewoo-kang.github.io/en/agentic-systems/" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="/assets/css/blog.css" />
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("blog-theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="/ko/" id="brandLink">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name" data-i18n="brand">공학과 개발 사이</span>
+      </a>
+      <div class="nav-links">
+        <a href="/ko/physical-ai/" data-page="physical-ai" data-i18n="navPhysical">Physical AI</a>
+        <a href="/ko/agentic-systems/" data-page="agentic-systems" data-i18n="navAgents">Agentic Systems</a>
+        <a href="/ko/#graph" id="navGraph" data-i18n="navGraph">Graph</a>
+        <a href="/ko/about/" data-page="about" data-i18n="navAbout">About</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="cmdBtn" type="button" aria-label="Command palette">⌘K <span class="kbd">K</span></button>
+        <button class="lang-btn" id="langBtn" type="button">KO / EN</button>
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme">🌙</button>
+      </div>
+    </nav>
+    
+    <section class="section page-main" id="notes">
+      <div class="section-kicker">Notes</div>
+      <h1 class="about-name" data-i18n="notesTitle">기록</h1>
+      <p class="section-lead" data-i18n="notesLead">첫 기록을 준비 중입니다.</p>
+      <div class="filters" role="tablist">
+        <button class="filter" data-filter="all" type="button">All</button>
+        <button class="filter" data-filter="physical" type="button" data-i18n="navPhysical">Physical AI</button>
+        <button class="filter active" data-filter="agents" type="button" data-i18n="navAgents">Agentic Systems</button>
+      </div>
+      <div class="bento" id="bento"></div>
+    </section>
+
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="reader" id="reader" aria-hidden="true">
+    <div class="reader-top">
+      <div class="meta-row" id="readerMeta"></div>
+      <button class="icon-btn" id="closeReader" type="button" aria-label="Close">✕</button>
+    </div>
+    <h2 id="readerTitle"></h2>
+    <div class="formula" id="readerFormula" hidden></div>
+    <div class="local-graph" id="localGraph" data-graph="local">
+      <canvas class="graph-canvas" id="localCanvas"></canvas>
+      <div class="graph-labels" id="localLabels"></div>
+    </div>
+    <div class="body" id="readerBody"></div>
+    <h3 style="margin:22px 0 10px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute)">Linked Notes</h3>
+    <div class="linked" id="linkedNotes"></div>
+  </aside>
+
+  <div class="modal" id="paletteModal" role="dialog" aria-modal="true">
+    <div class="palette">
+      <input id="paletteInput" type="search" placeholder="글, 그래프, 테마 검색…" />
+      <div class="palette-list" id="paletteList"></div>
+    </div>
+  </div>
+
+  <div class="graph-full" id="graphFull">
+    <div class="graph-full-bar">
+      <strong data-i18n="graphTitle">지식 그래프</strong>
+      <button class="btn" id="closeFullGraph" type="button" data-i18n="close">닫기</button>
+    </div>
+    <div class="graph-stage" id="fullGraph" data-graph="full">
+      <canvas class="graph-canvas" id="fullCanvas"></canvas>
+      <div class="graph-labels" id="fullLabels"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/data.js"></script>
+  <script src="/assets/js/blog.js"></script>
+</body>
+</html>
