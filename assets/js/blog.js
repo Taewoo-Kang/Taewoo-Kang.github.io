@@ -91,6 +91,10 @@
     $("langBtn").textContent = lang === "ko" ? "KO / EN" : "EN / KO";
     $("brandLink").setAttribute("href", langHref(lang, "#top"));
     document.title = `${t("title")} · Taewoo Kang`;
+    const desc = t("description");
+    document.querySelector('meta[name="description"]')?.setAttribute("content", desc);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", desc);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", desc);
     renderBento();
     renderAbout();
     if (activePost) openReader(activePost, false);
@@ -159,16 +163,16 @@
     $("about").innerHTML = `
       <div class="section-kicker">About</div>
       <h2 class="about-name">${ko ? "강태우" : "Taewoo Kang"}</h2>
-      <p class="about-lead">${ko ? "사람이 원치 않는 일에 빼앗기는 주의와 에너지를, 더 가치 있는 일에 쓸 수 있게 만드는 기술을 만듭니다." : "I build technology that returns the attention and energy spent on unwanted work to more valuable work."}</p>
+      <p class="about-lead">${t("lede")}</p>
       <div class="about-body">
         ${ko ? `
           <p>전기공학을 전공하던 중 알파고를 계기로 의사결정과 제어에 흥미를 느껴, <a href="https://lds-lab.github.io" target="_blank" rel="noreferrer">서울대학교 학습 및 의사결정 시스템 연구실</a>에서 딥러닝과 강화학습을 공부하며 석사 학위를 받았습니다.</p>
           <p>졸업 후에는 티맥스클라우드와 LG전자에서 오피스, 원격데스크톱, 실시간 화상회의 서버와 멀티플랫폼 협업 소프트웨어를 개발하며 바닥부터 시스템을 다루는 경험을 쌓았습니다. 업무 밖에서는 통신 분야 연구자와 멀티에이전트 강화학습 논문을 함께 썼습니다. 그때 따로 찍어 둔 점들이 지금은 네이버랩스에서 로봇 OS와 소프트웨어를 개발하는 일로 이어졌습니다.</p>
-          <p>이 블로그에서는 자율 에이전트와 피지컬 AI를 실제 시스템으로 만들고 검증하는 과정을 기록합니다. 논문의 아이디어를 넘어, 현실에서 사람이 예측하고 믿고 쓸 수 있는 시스템을 만드는 데 관심이 있습니다.</p>
+          <p>이 블로그에서는 학회와 공개 논문, 오픈소스 생태계에서 나오는 피지컬 AI와 에이전틱 시스템의 흐름을 엔지니어의 시선으로 비평하고, 시뮬레이션과 개인 실험 환경에서 직접 재현·검증한 과정을 기록합니다. 특히 학습된 정책과 에이전트가 실제 시스템의 실행·검증 경계에서 어떻게 실패하고 신뢰를 확보하는지에 관심을 두고 있습니다.</p>
         ` : `
           <p>While studying electrical engineering, AlphaGo drew me toward decision-making and control. I earned a master's degree at the <a href="https://lds-lab.github.io" target="_blank" rel="noreferrer">Learning and Decision Systems Lab at Seoul National University</a>, studying deep learning and reinforcement learning.</p>
           <p>After graduation I built office software, remote desktop tools, real-time video meeting servers, and multi-platform collaboration software at TmaxCloud and LG Electronics. Outside work, I co-authored a multi-agent reinforcement learning paper with communications researchers. Those separate points now continue in robot OS and software work at NAVER LABS.</p>
-          <p>This blog records how I build and verify autonomous agents and Physical AI as real systems. Beyond a paper's idea, I care about systems people can predict, trust, and use.</p>
+          <p>This blog reviews, from an engineer's point of view, the flow of Physical AI and Agentic Systems coming from conferences, public papers, and the open-source ecosystem, and records how I reproduce and verify that work in simulation and personal experiment setups. I am especially interested in how learned policies and agents fail at the execution and verification boundary of real systems, and how they earn trust.</p>
         `}
       </div>
       <div class="about-block">
@@ -197,7 +201,7 @@
     const root = $("bento");
     root.innerHTML = POSTS.map((post) => {
       const hidden = filter !== "all" && post.cat !== filter ? " hidden" : "";
-      const cat = post.cat === "physical" ? "Physical AI" : "Autonomous Agents";
+      const cat = post.cat === "physical" ? "Physical AI" : "Agentic Systems";
       const tags = post.tags[lang].map((tag) => `<span class="tag">${tag}</span>`).join("");
       const formula = post.featured ? `<div class="formula">${formulaHTML()}</div>` : "";
       return `<article class="card${hidden}" data-area="${post.area}" data-id="${post.id}" data-cat="${post.cat}">
@@ -382,7 +386,7 @@
         $("miniPreview").classList.add("show");
         $("miniTitle").textContent = post[lang].title;
         $("miniBody").textContent = post[lang].excerpt;
-        $("miniCat").textContent = post.cat === "physical" ? "Physical AI" : "Autonomous Agents";
+        $("miniCat").textContent = post.cat === "physical" ? "Physical AI" : "Agentic Systems";
         $("miniOpen").onclick = () => openReader(post.id);
         return;
       }
@@ -567,7 +571,7 @@
     const post = postById(id); if (!post) return;
     activePost = id;
     $("readerTitle").textContent = post[lang].title;
-    $("readerMeta").innerHTML = `<span class="pill">${post.cat === "physical" ? "Physical AI" : "Autonomous Agents"}</span><span class="pill amber">${t("planned")}</span>`;
+    $("readerMeta").innerHTML = `<span class="pill">${post.cat === "physical" ? "Physical AI" : "Agentic Systems"}</span><span class="pill amber">${t("planned")}</span>`;
     $("readerBody").textContent = post[lang].body;
     const formula = $("readerFormula");
     formula.hidden = false;
@@ -599,7 +603,7 @@
   function closeFullGraph() { $("graphFull").classList.remove("show"); }
 
   const COMMANDS = () => ([
-    ...POSTS.map((p) => ({ id: p.id, label: p[lang].title, hint: p.cat === "physical" ? "Physical AI" : "Autonomous Agents", run: () => openReader(p.id) })),
+    ...POSTS.map((p) => ({ id: p.id, label: p[lang].title, hint: p.cat === "physical" ? "Physical AI" : "Agentic Systems", run: () => openReader(p.id) })),
     { id: "graph", label: lang === "ko" ? "지식 그래프 열기" : "Open knowledge graph", hint: "Graph", run: openFullGraph },
     { id: "lang", label: lang === "ko" ? "Switch to English" : "한국어로 전환", hint: "KO / EN", run: () => setLang(lang === "ko" ? "en" : "ko") },
     { id: "theme", label: theme === "dark" ? (lang === "ko" ? "라이트 모드" : "Light mode") : (lang === "ko" ? "다크 모드" : "Dark mode"), hint: "Theme", run: () => setTheme(theme === "dark" ? "light" : "dark") }

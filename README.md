@@ -1,6 +1,6 @@
 # 공학과 개발 사이
 
-개인 GitHub 블로그 [https://taewoo-kang.github.io](https://taewoo-kang.github.io) 입니다. 자율 에이전트와 피지컬 AI를 실제 시스템으로 만들고 검증하는 과정을 기록합니다.
+개인 GitHub 블로그 [https://taewoo-kang.github.io](https://taewoo-kang.github.io) 입니다. 피지컬 AI와 에이전틱 시스템의 공개 연구를 읽고, 직접 돌려보며 검증하는 엔지니어의 기록입니다.
 
 이 저장소는 예전의 Jekyll · Minimal Mistakes 테마를 걷어 내고, 확정된 **v3.1 디자인 시안**을 기준으로 만든 커스텀 정적 사이트입니다. 빌드 단계 없이 HTML, CSS, JavaScript만으로 동작하며 GitHub Pages가 `master` 브랜치 루트를 그대로 배포합니다.
 
@@ -30,7 +30,7 @@
 주요 화면은 한 페이지 안에서 이어집니다.
 
 - 히어로: 소개 문구와 2레이어 물리 지식 그래프
-- 기록: Physical AI / Autonomous Agents 필터와 벤토 카드
+- 기록: Physical AI / Agentic Systems 필터와 벤토 카드
 - About: 소개, 경력, 학력, 논문, 연락 링크, 면책 고지
 - 글 상세: 슬라이드오버 리더, 수식 툴팁, 로컬 그래프
 
